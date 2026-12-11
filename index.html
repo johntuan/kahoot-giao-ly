@@ -118,6 +118,57 @@
       pointer-events: none;
       z-index: 60;
     }
+
+    /* Hiệu ứng chạy điểm & di chuyển thứ hạng trên Bảng Xếp Hạng */
+    .lb-row {
+      position: relative;
+      will-change: transform;
+      transition: background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease, opacity 0.35s ease;
+    }
+    .lb-row-up {
+      z-index: 25 !important;
+      box-shadow: 0 14px 32px rgba(16, 185, 129, 0.35), 0 0 0 3px rgba(52, 211, 153, 0.9) !important;
+      background-color: #ecfdf5 !important;
+      border-color: #10b981 !important;
+    }
+    .lb-row-down {
+      z-index: 5;
+      opacity: 0.85;
+    }
+    .lb-row-leader {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28) !important;
+    }
+    .score-pop {
+      animation: scorePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); color: #059669; }
+      100% { transform: scale(1); }
+    }
+    .badge-slide-in {
+      animation: badgeSlideIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes badgeSlideIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.7); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .music-eq-bar {
+      display: inline-block;
+      width: 3px;
+      height: 11px;
+      background: #fde047;
+      border-radius: 2px;
+      animation: eqBounce 0.55s ease-in-out infinite alternate;
+    }
+    .music-eq-bar:nth-child(2) { animation-delay: 0.16s; height: 14px; }
+    .music-eq-bar:nth-child(3) { animation-delay: 0.32s; height: 9px; }
+    @keyframes eqBounce {
+      0% { transform: scaleY(0.32); }
+      100% { transform: scaleY(1.15); }
+    }
   </style>
 </head>
 <body class="font-sans antialiased relative selection:bg-amber-300 selection:text-purple-950">
@@ -157,6 +208,16 @@
       <button onclick="openFirebaseSettings()" title="Cài đặt Firebase riêng" class="btn-3d bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
         <span>⚙️</span>
         <span class="hidden md:inline">Cài đặt Firebase</span>
+      </button>
+
+      <button id="btn-music-toggle" onclick="toggleMusic()" title="Bật/Tắt nhạc nền vui nhộn" class="btn-3d bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
+        <span id="music-icon" class="text-base">🎵</span>
+        <span id="music-eq" class="hidden items-end gap-0.5 h-3.5" aria-hidden="true">
+          <span class="music-eq-bar"></span>
+          <span class="music-eq-bar"></span>
+          <span class="music-eq-bar"></span>
+        </span>
+        <span id="music-label" class="hidden sm:inline">Nhạc nền</span>
       </button>
 
       <button id="btn-sound-toggle" onclick="toggleSound()" class="btn-3d bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
@@ -501,14 +562,16 @@
     <!-- ================= 5. QUẢN TRÒ: BẢNG XẾP HẠNG GIỮA CÁC CÂU ================= -->
     <section id="view-host-leaderboard" class="hidden max-w-3xl mx-auto animate-pop-in">
       <div class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl">
-        <div class="text-center mb-6">
+        <div class="text-center mb-5">
           <span class="inline-block bg-purple-100 text-purple-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-1">
             Bảng điểm trực tuyến
           </span>
           <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-purple-950">🏆 Bảng Xếp Hạng Các Đội</h2>
+          <div id="host-lb-overtake-banner" class="hidden mt-3 inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-orange-400 text-purple-950 font-display font-extrabold text-sm sm:text-base px-4 py-1.5 rounded-full shadow-md badge-slide-in">
+          </div>
         </div>
 
-        <div id="host-leaderboard-list" class="space-y-3 mb-7 max-h-[420px] overflow-y-auto pr-1">
+        <div id="host-leaderboard-list" class="relative space-y-3 mb-7 max-h-[460px] overflow-y-auto overflow-x-hidden py-2 px-1.5">
           <!-- Danh sách đội render bằng JS -->
         </div>
 
@@ -988,9 +1051,18 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) ctx = new AC();
         }
-        if (ctx && ctx.state === 'suspended') ctx.resume();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
         return ctx;
       }
+
+      // Tự động mở khóa AudioContext khi người dùng chạm/bấm lần đầu
+      const unlockAudio = () => {
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      };
+      window.addEventListener('pointerdown', unlockAudio, { passive: true });
+      window.addEventListener('keydown', unlockAudio, { passive: true });
 
       function tone(freq, type = 'sine', dur = 0.18, vol = 0.18, delay = 0) {
         if (!enabled) return;
@@ -1012,9 +1084,16 @@
       }
 
       return {
+        getCtx,
+        isEnabled: () => enabled,
         toggle: () => {
           enabled = !enabled;
-          if (enabled) tone(660, 'triangle', 0.14, 0.2);
+          if (enabled) {
+            tone(660, 'triangle', 0.14, 0.2);
+            BgMusic.syncState();
+          } else {
+            BgMusic.pauseAudio();
+          }
           return enabled;
         },
         click: () => tone(520, 'sine', 0.07, 0.14),
@@ -1022,7 +1101,23 @@
           tone(587.33, 'triangle', 0.12, 0.2, 0);
           tone(880, 'triangle', 0.22, 0.22, 0.09);
         },
-        tick: (urgent = false) => tone(urgent ? 820 : 620, 'sine', 0.06, urgent ? 0.16 : 0.07),
+        tick: (urgent = false) => tone(urgent ? 880 : 620, 'triangle', 0.07, urgent ? 0.18 : 0.07),
+        scoreTick: (progress = 0) => {
+          const freq = 660 + Math.round(progress * 480);
+          tone(freq, 'sine', 0.055, 0.11, 0);
+        },
+        rankUp: () => {
+          tone(523.25, 'triangle', 0.11, 0.22, 0);
+          tone(659.25, 'triangle', 0.11, 0.22, 0.07);
+          tone(783.99, 'triangle', 0.13, 0.24, 0.14);
+          tone(1046.50, 'triangle', 0.28, 0.26, 0.21);
+        },
+        newLeader: () => {
+          tone(587.33, 'triangle', 0.12, 0.22, 0);
+          tone(783.99, 'triangle', 0.14, 0.24, 0.1);
+          tone(987.77, 'triangle', 0.16, 0.24, 0.2);
+          tone(1174.66, 'triangle', 0.4, 0.26, 0.3);
+        },
         correct: () => {
           tone(523.25, 'triangle', 0.16, 0.24, 0);
           tone(659.25, 'triangle', 0.16, 0.24, 0.09);
@@ -1045,6 +1140,260 @@
           ].forEach(n => tone(n.f, 'triangle', n.d, 0.25, n.t));
         }
       };
+    })();
+
+    /*************************************************************************
+     * 2B. BỘ TỔNG HỢP NHẠC NỀN VUI NHỘN CHUẨN KAHOOT (WEB AUDIO API)
+     * 4 giai điệu tự động đổi theo màn hình: Lobby / Đếm giờ / Bảng điểm / Vinh quang
+     *************************************************************************/
+    const BgMusic = (() => {
+      let musicEnabled = true;
+      let currentTrack = null;
+      let urgentMode = false;
+      let stepIndex = 0;
+      let timerId = null;
+      let noiseBuffer = null;
+
+      // Bảng tần số nốt nhạc (Hz)
+      const N = {
+        C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77, C6: 1046.50
+      };
+
+      // Các bản phối vui nhộn 16–32 bước (mỗi bước = 1 nốt móc đơn / móc kép)
+      const TRACKS = {
+        // Nhạc phòng chờ tươi vui, nảy nhịp kiểu Kahoot Lobby
+        lobby: {
+          bpm: 124,
+          melody: [
+            N.C5, 0, N.E5, N.G5, 0, N.E5, N.G5, N.A5,
+            N.G5, 0, N.E5, N.C5, N.D5, 0, N.E5, 0,
+            N.F5, 0, N.A5, N.G5, 0, N.E5, N.D5, N.C5,
+            N.D5, 0, N.G5, 0, N.E5, 0, 0, 0
+          ],
+          bass: [
+            N.C3, 0, N.G3, 0, N.C3, 0, N.G3, 0,
+            N.A3, 0, N.E3, 0, N.A3, 0, N.G3, 0,
+            N.F3, 0, N.C3, 0, N.G3, 0, N.D3, 0,
+            N.G3, 0, N.D3, 0, N.C3, 0, N.G3, 0
+          ],
+          leadType: 'triangle',
+          vol: 0.11
+        },
+        // Nhạc đếm giờ sôi động, hồi hộp khi đang trả lời câu hỏi
+        question: {
+          bpm: 136,
+          urgentBpm: 162,
+          melody: [
+            N.F5, 0, N.A5, 0, N.C6, N.A5, N.G5, 0,
+            N.F5, 0, N.D5, 0, N.F5, N.G5, N.A5, 0,
+            N.G5, 0, N.Bb4, 0, N.D5, N.F5, N.G5, 0,
+            N.C5, N.E5, N.G5, N.A5, N.G5, 0, N.E5, 0
+          ],
+          bass: [
+            N.F3, 0, N.F3, N.C3, N.F3, 0, N.C3, 0,
+            N.D3, 0, N.D3, N.A3, N.D3, 0, N.A3, 0,
+            N.G3, 0, N.G3, N.D3, N.G3, 0, N.D3, 0,
+            N.C3, 0, N.G3, 0, N.C3, N.G3, N.C3, 0
+          ],
+          leadType: 'square',
+          vol: 0.085
+        },
+        // Nhạc nền hứng khởi khi xem bảng xếp hạng & chạy điểm
+        leaderboard: {
+          bpm: 128,
+          melody: [
+            N.C5, N.E5, N.G5, 0, N.A5, 0, N.G5, 0,
+            N.F5, N.A5, N.G5, 0, N.E5, 0, N.D5, 0,
+            N.E5, N.G5, N.C6, 0, N.B5, 0, N.A5, 0,
+            N.G5, 0, N.D5, N.F5, N.E5, 0, 0, 0
+          ],
+          bass: [
+            N.C3, 0, N.G3, 0, N.F3, 0, N.C3, 0,
+            N.F3, 0, N.C3, 0, N.G3, 0, N.D3, 0,
+            N.A3, 0, N.E3, 0, N.F3, 0, N.C3, 0,
+            N.G3, 0, N.D3, 0, N.C3, 0, N.G3, 0
+          ],
+          leadType: 'triangle',
+          vol: 0.095
+        },
+        // Nhạc chúc mừng chiến thắng trên Bục Vinh Quang
+        podium: {
+          bpm: 132,
+          melody: [
+            N.C5, 0, N.E5, N.G5, N.C6, 0, N.G5, 0,
+            N.A5, N.G5, N.F5, N.E5, N.D5, 0, N.G5, 0,
+            N.E5, 0, N.G5, N.C6, N.B5, 0, N.A5, N.G5,
+            N.A5, 0, N.B5, 0, N.C6, 0, 0, 0
+          ],
+          bass: [
+            N.C3, 0, N.G3, 0, N.C3, 0, N.E3, 0,
+            N.F3, 0, N.C3, 0, N.G3, 0, N.B3, 0,
+            N.C3, 0, N.E3, 0, N.G3, 0, N.E3, 0,
+            N.F3, 0, N.G3, 0, N.C3, 0, N.G3, 0
+          ],
+          leadType: 'triangle',
+          vol: 0.115
+        }
+      };
+
+      function getNoiseBuffer(c) {
+        if (noiseBuffer) return noiseBuffer;
+        const bufferSize = c.sampleRate * 0.06;
+        const buf = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        noiseBuffer = buf;
+        return buf;
+      }
+
+      function playPluck(c, freq, dur, vol, type = 'triangle') {
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const filter = c.createBiquadFilter();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(type === 'square' ? 1800 : 2800, now);
+        gain.gain.setValueAtTime(0.0008, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function playKick(c, vol = 0.16) {
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      function playHat(c, vol = 0.032) {
+        const now = c.currentTime;
+        const src = c.createBufferSource();
+        src.buffer = getNoiseBuffer(c);
+        const hp = c.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(6500, now);
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(c.destination);
+        src.start(now);
+      }
+
+      function updateUI(isPlayingNow) {
+        const eq = document.getElementById('music-eq');
+        const icon = document.getElementById('music-icon');
+        const label = document.getElementById('music-label');
+        if (!icon || !label || !eq) return;
+        const active = isPlayingNow && musicEnabled && SoundFX.isEnabled();
+        icon.textContent = musicEnabled ? '🎵' : '🔇';
+        label.textContent = musicEnabled ? 'Nhạc nền' : 'Tắt nhạc';
+        eq.classList.toggle('hidden', !active);
+        eq.classList.toggle('inline-flex', active);
+      }
+
+      function scheduleNext() {
+        if (!currentTrack || !musicEnabled || !SoundFX.isEnabled()) {
+          pauseAudio();
+          return;
+        }
+        const track = TRACKS[currentTrack];
+        if (!track) return;
+
+        const c = SoundFX.getCtx();
+        const bpm = (urgentMode && track.urgentBpm) ? track.urgentBpm : track.bpm;
+        const stepMs = (60000 / bpm) / 2; // nốt móc đơn (1/8 note)
+
+        if (c && c.state === 'running') {
+          const idx = stepIndex % track.melody.length;
+          const mNote = track.melody[idx];
+          const bNote = track.bass[idx];
+
+          if (mNote) playPluck(c, mNote, (stepMs / 1000) * 1.15, track.vol, track.leadType);
+          if (bNote) playPluck(c, bNote, (stepMs / 1000) * 1.35, track.vol * 0.95, 'triangle');
+
+          // Nhịp trống nhẹ vui tai: Kick ở phách mạnh (0, 4, 8...), Hi-hat ở phách đảo (2, 6, 10...)
+          if (idx % 4 === 0) playKick(c, currentTrack === 'question' ? 0.16 : 0.11);
+          if (idx % 2 === 1) playHat(c, urgentMode ? 0.048 : 0.026);
+        }
+
+        stepIndex++;
+        timerId = setTimeout(scheduleNext, stepMs);
+      }
+
+      function pauseAudio() {
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+        updateUI(false);
+      }
+
+      function play(trackName) {
+        if (!TRACKS[trackName]) return;
+        const sameTrack = currentTrack === trackName;
+        currentTrack = trackName;
+        if (!sameTrack) {
+          stepIndex = 0;
+          urgentMode = false;
+        }
+        if (!musicEnabled || !SoundFX.isEnabled()) {
+          updateUI(false);
+          return;
+        }
+        if (timerId) clearTimeout(timerId);
+        updateUI(true);
+        scheduleNext();
+      }
+
+      function stop() {
+        currentTrack = null;
+        urgentMode = false;
+        stepIndex = 0;
+        pauseAudio();
+      }
+
+      function setUrgent(flag) {
+        urgentMode = !!flag;
+      }
+
+      function toggle() {
+        musicEnabled = !musicEnabled;
+        if (musicEnabled && currentTrack && SoundFX.isEnabled()) {
+          play(currentTrack);
+        } else {
+          pauseAudio();
+        }
+        return musicEnabled;
+      }
+
+      function syncState() {
+        if (musicEnabled && SoundFX.isEnabled() && currentTrack && !timerId) {
+          play(currentTrack);
+        } else if (!musicEnabled || !SoundFX.isEnabled()) {
+          pauseAudio();
+        }
+      }
+
+      return { play, stop, pauseAudio, setUrgent, toggle, syncState, isEnabled: () => musicEnabled };
     })();
 
     const Confetti = (() => {
@@ -1442,6 +1791,10 @@
       hostQStartTime: 0,
       hostPlayersMap: {},
       hostRevealedOnce: false,
+      hostRoundSnapshot: null,
+      hostLastSecTick: -1,
+      leaderboardTimers: [],
+      leaderboardRafIds: [],
 
       // Dữ liệu phía Đội chơi (Player)
       playerId: null,
@@ -1459,11 +1812,24 @@
       offAnswered: false
     };
 
+    function cancelLeaderboardAnimations() {
+      if (Array.isArray(runtime.leaderboardTimers)) {
+        runtime.leaderboardTimers.forEach(t => clearTimeout(t));
+        runtime.leaderboardTimers = [];
+      }
+      if (Array.isArray(runtime.leaderboardRafIds)) {
+        runtime.leaderboardRafIds.forEach(id => cancelAnimationFrame(id));
+        runtime.leaderboardRafIds = [];
+      }
+    }
+
     function cleanupRealtimeListeners() {
       if (runtime.roomUnsub) { runtime.roomUnsub(); runtime.roomUnsub = null; }
       if (runtime.playersUnsub) { runtime.playersUnsub(); runtime.playersUnsub = null; }
       if (runtime.hostTimerInterval) { clearInterval(runtime.hostTimerInterval); runtime.hostTimerInterval = null; }
       if (runtime.playerTimerInterval) { clearInterval(runtime.playerTimerInterval); runtime.playerTimerInterval = null; }
+      cancelLeaderboardAnimations();
+      BgMusic.stop();
     }
 
     const ALL_VIEWS = [
@@ -1477,6 +1843,9 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', id !== viewId);
       });
+      if (['view-landing', 'view-host-setup', 'view-editor', 'view-player-join', 'view-player-arena'].includes(viewId)) {
+        BgMusic.stop();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1636,6 +2005,7 @@
         runtime.hostQIndex = 0;
         runtime.hostStatus = 'lobby';
         runtime.hostPlayersMap = {};
+        runtime.hostRoundSnapshot = null;
 
         // Ghi phòng lên Firestore: artifacts/{appId}/public/data/kahoot_rooms/{roomPin}
         await setDoc(getRoomDocRef(pin), {
@@ -1671,6 +2041,7 @@
 
     function enterHostLobby(title) {
       showView('view-host-lobby');
+      BgMusic.play('lobby');
       document.getElementById('lobby-quiz-title').textContent = title;
       document.getElementById('lobby-pin-display').textContent = runtime.pin;
       document.getElementById('lobby-meta-info').textContent = `${runtime.hostQuestions.length} câu • ${runtime.hostTimePerQ} giây/câu`;
@@ -1750,10 +2121,14 @@
     async function hostStartQuestion(qIdx) {
       if (!fbDb || !runtime.pin) return;
       SoundFX.click();
+      cancelLeaderboardAnimations();
 
       runtime.hostQIndex = qIdx;
       runtime.hostStatus = 'question_active';
       runtime.hostRevealedOnce = false;
+      runtime.hostLastSecTick = -1;
+      BgMusic.play('question');
+      BgMusic.setUrgent(false);
       const q = runtime.hostQuestions[qIdx];
       const startTime = Date.now();
       runtime.hostQStartTime = startTime;
@@ -1799,8 +2174,13 @@
         document.getElementById('host-timer-bar').style.width = `${pct}%`;
 
         const circle = document.getElementById('host-timer-circle');
-        if (sec <= 5) {
+        if (sec <= 5 && sec > 0) {
           circle.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-rose-600 text-white flex flex-col items-center justify-center shadow-lg border-4 border-rose-200 animate-pulse flex-shrink-0';
+          BgMusic.setUrgent(true);
+          if (runtime.hostLastSecTick !== sec) {
+            runtime.hostLastSecTick = sec;
+            SoundFX.tick(true);
+          }
         } else {
           circle.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-purple-700 text-white flex flex-col items-center justify-center shadow-lg border-4 border-purple-200 flex-shrink-0';
         }
@@ -1881,6 +2261,7 @@
         runtime.hostTimerInterval = null;
       }
 
+      BgMusic.stop();
       SoundFX.correct();
       Confetti.burst(55);
 
@@ -1889,9 +2270,17 @@
       const q = runtime.hostQuestions[qIdx];
       renderHostAnswersGrid(q, true);
 
-      // Tính điểm và thống kê số đội chọn từng ô ▲ ◆ ● ■
+      // Ghi nhận bảng xếp hạng & điểm TRƯỚC câu này để làm hiệu ứng chạy điểm & di chuyển thứ hạng
       const counts = [0, 0, 0, 0];
       const players = Object.values(runtime.hostPlayersMap);
+      const prevSorted = [...players].sort((a, b) => {
+        const diff = (Number(b.score) || 0) - (Number(a.score) || 0);
+        return diff !== 0 ? diff : ((a.joinedAt || 0) - (b.joinedAt || 0));
+      });
+      const prevRankMap = {};
+      prevSorted.forEach((p, i) => { prevRankMap[p.id] = i + 1; });
+
+      const roundItems = [];
       const updatePromises = [];
 
       players.forEach(p => {
@@ -1900,9 +2289,10 @@
         if (choice >= 0 && choice <= 3) counts[choice]++;
 
         const isCorrect = choice === q.correctIndex;
+        const prevScore = Number(p.score) || 0;
         let earned = 0;
         let newStreak = 0;
-        let newScore = Number(p.score) || 0;
+        let newScore = prevScore;
         let newCorrectCount = Number(p.correctCount) || 0;
 
         if (isCorrect) {
@@ -1917,6 +2307,27 @@
           newCorrectCount += 1;
         } else {
           newStreak = 0;
+        }
+
+        // Lưu bản chụp vòng này phục vụ chạy điểm & di chuyển thứ hạng mượt mà
+        roundItems.push({
+          id: p.id,
+          name: p.name,
+          mascot: p.mascot || '🦁',
+          prevScore,
+          newScore,
+          earned,
+          prevRank: prevRankMap[p.id] || players.length,
+          streak: newStreak,
+          correctCount: newCorrectCount,
+          joinedAt: p.joinedAt || 0
+        });
+
+        // Cập nhật đồng bộ cục bộ ngay lập tức
+        if (runtime.hostPlayersMap[p.id]) {
+          runtime.hostPlayersMap[p.id].score = newScore;
+          runtime.hostPlayersMap[p.id].streak = newStreak;
+          runtime.hostPlayersMap[p.id].correctCount = newCorrectCount;
         }
 
         // Cập nhật kết quả câu này cho từng đội trên Firestore
@@ -1935,6 +2346,14 @@
           })
         );
       });
+
+      // Tính thứ hạng mới sau khi cộng điểm
+      const newSorted = [...roundItems].sort((a, b) => {
+        const diff = b.newScore - a.newScore;
+        return diff !== 0 ? diff : (a.prevRank - b.prevRank);
+      });
+      newSorted.forEach((item, i) => { item.newRank = i + 1; });
+      runtime.hostRoundSnapshot = { qIndex: qIdx, items: roundItems };
 
       // Vẽ Biểu Đồ Cột chuẩn Kahoot
       renderHostBarChart(counts, q.correctIndex);
@@ -1979,8 +2398,42 @@
       }).join('');
     }
 
+    function animateNumberRoll(el, fromVal, toVal, durationMs, onTickSound) {
+      if (!el) return;
+      if (fromVal === toVal) {
+        el.textContent = toVal.toLocaleString('vi-VN');
+        return;
+      }
+      const startTime = performance.now();
+      let lastTickSoundAt = 0;
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+        const current = Math.round(fromVal + (toVal - fromVal) * eased);
+        el.textContent = current.toLocaleString('vi-VN');
+
+        if (onTickSound && now - lastTickSoundAt > 68 && t < 0.96) {
+          lastTickSoundAt = now;
+          SoundFX.scoreTick(t);
+        }
+
+        if (t < 1) {
+          const id = requestAnimationFrame(frame);
+          runtime.leaderboardRafIds.push(id);
+        } else {
+          el.textContent = toVal.toLocaleString('vi-VN');
+          el.classList.add('score-pop');
+        }
+      }
+      const id = requestAnimationFrame(frame);
+      runtime.leaderboardRafIds.push(id);
+    }
+
     async function hostShowLeaderboard() {
       SoundFX.click();
+      cancelLeaderboardAnimations();
       runtime.hostStatus = 'leaderboard';
 
       const isLast = runtime.hostQIndex >= runtime.hostQuestions.length - 1;
@@ -1990,29 +2443,199 @@
       }
 
       showView('view-host-leaderboard');
-      const sorted = Object.values(runtime.hostPlayersMap).sort((a, b) => (b.score || 0) - (a.score || 0));
+      BgMusic.play('leaderboard');
+
+      const banner = document.getElementById('host-lb-overtake-banner');
+      banner.classList.add('hidden');
+      banner.textContent = '';
+
+      // Lấy dữ liệu trước & sau câu hỏi hiện tại
+      let items = [];
+      if (runtime.hostRoundSnapshot && runtime.hostRoundSnapshot.qIndex === runtime.hostQIndex) {
+        items = runtime.hostRoundSnapshot.items.map(it => ({ ...it }));
+      } else {
+        const fallbackSorted = Object.values(runtime.hostPlayersMap).sort((a, b) => (b.score || 0) - (a.score || 0));
+        items = fallbackSorted.map((p, idx) => ({
+          id: p.id,
+          name: p.name,
+          mascot: p.mascot || '🦁',
+          prevScore: Number(p.score) || 0,
+          newScore: Number(p.score) || 0,
+          earned: 0,
+          prevRank: idx + 1,
+          newRank: idx + 1,
+          streak: p.streak || 0,
+          correctCount: p.correctCount || 0
+        }));
+      }
+
+      const listEl = document.getElementById('host-leaderboard-list');
       const medals = ['🥇', '🥈', '🥉'];
 
-      document.getElementById('host-leaderboard-list').innerHTML = sorted.map((p, idx) => `
-        <div class="flex items-center justify-between p-4 rounded-2xl border-2 ${
-          idx === 0 ? 'bg-amber-50 border-amber-400 shadow-md' : 'bg-slate-50 border-slate-200'
-        }">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="font-display font-extrabold text-2xl w-9 text-center flex-shrink-0">${medals[idx] || `#${idx + 1}`}</span>
-            <span class="text-3xl flex-shrink-0">${escapeHTML(p.mascot || '🦁')}</span>
-            <div class="min-w-0">
-              <div class="font-display font-extrabold text-lg sm:text-xl text-purple-950 truncate flex items-center gap-2">
-                <span>${escapeHTML(p.name)}</span>
-                ${(p.streak || 0) >= 2 ? `<span class="text-xs bg-orange-500 text-white px-2 py-0.5 rounded-full">🔥 x${p.streak}</span>` : ''}
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 font-bold text-slate-400">Chưa có đội nào tham gia phòng thi đấu.</div>`;
+        try { await updateDoc(getRoomDocRef(runtime.pin), { status: 'leaderboard' }); } catch (e) {}
+        return;
+      }
+
+      // GIAI ĐOẠN 1: Hiển thị các đội theo THỨ HẠNG CŨ với ĐIỂM CŨ
+      const prevOrder = [...items].sort((a, b) => a.prevRank - b.prevRank);
+      const newOrder = [...items].sort((a, b) => a.newRank - b.newRank);
+
+      listEl.innerHTML = prevOrder.map(p => {
+        const isOldLeader = p.prevRank === 1 && p.prevScore > 0;
+        const rankSymbol = medals[p.prevRank - 1] || `#${p.prevRank}`;
+        return `
+          <div data-player-id="${escapeHTML(p.id)}" class="lb-row flex items-center justify-between gap-2 p-4 rounded-2xl border-2 ${
+            isOldLeader ? 'lb-row-leader' : 'bg-slate-50 border-slate-200'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="lb-rank-badge font-display font-extrabold text-2xl w-10 text-center flex-shrink-0">${rankSymbol}</span>
+              <span class="text-3xl flex-shrink-0">${escapeHTML(p.mascot)}</span>
+              <div class="min-w-0">
+                <div class="font-display font-extrabold text-lg sm:text-xl text-purple-950 truncate flex flex-wrap items-center gap-1.5">
+                  <span>${escapeHTML(p.name)}</span>
+                  ${(p.streak || 0) >= 2 ? `<span class="text-xs bg-orange-500 text-white px-2 py-0.5 rounded-full">🔥 x${p.streak}</span>` : ''}
+                  <span class="lb-rank-delta hidden text-xs font-extrabold px-2 py-0.5 rounded-full"></span>
+                </div>
+                <div class="text-xs font-bold text-slate-500">Đúng ${p.correctCount || 0} / ${runtime.hostQIndex + 1} câu</div>
               </div>
-              <div class="text-xs font-bold text-slate-500">Đúng ${p.correctCount || 0} / ${runtime.hostQIndex + 1} câu</div>
+            </div>
+            <div class="flex flex-col items-end flex-shrink-0">
+              <div class="flex items-baseline gap-1.5">
+                ${p.earned > 0 ? `<span class="lb-earned-badge hidden bg-emerald-500 text-white font-display font-extrabold text-xs sm:text-sm px-2 py-0.5 rounded-lg shadow">+${p.earned.toLocaleString('vi-VN')}</span>` : ''}
+                <span class="lb-score-val inline-block font-display font-extrabold text-2xl sm:text-3xl text-purple-800">${p.prevScore.toLocaleString('vi-VN')}</span>
+                <span class="text-xs font-bold text-purple-700">điểm</span>
+              </div>
             </div>
           </div>
-          <div class="font-display font-extrabold text-2xl text-purple-800 flex-shrink-0">
-            ${(p.score || 0).toLocaleString('vi-VN')} <span class="text-xs font-bold">điểm</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      // GIAI ĐOẠN 2: Chạy điểm tăng dần từ điểm cũ -> điểm mới (sau 220ms)
+      const tRoll = setTimeout(() => {
+        const scorers = prevOrder.filter(p => p.earned > 0);
+        scorers.forEach((p, idx) => {
+          const row = listEl.querySelector(`[data-player-id="${CSS.escape(p.id)}"]`);
+          if (!row) return;
+          const earnedBadge = row.querySelector('.lb-earned-badge');
+          if (earnedBadge) {
+            earnedBadge.classList.remove('hidden');
+            earnedBadge.classList.add('badge-slide-in');
+          }
+          const scoreEl = row.querySelector('.lb-score-val');
+          // Chỉ phát tiếng tít chạy điểm ở 1 luồng đại diện để âm thanh trong trẻo không bị chồng tiếng
+          animateNumberRoll(scoreEl, p.prevScore, p.newScore, 920, idx === 0);
+        });
+      }, 220);
+      runtime.leaderboardTimers.push(tRoll);
+
+      // GIAI ĐOẠN 3: Hiệu ứng FLIP trượt mượt các thẻ đội sang THỨ HẠNG MỚI (sau 1280ms)
+      const tFlip = setTimeout(() => {
+        const firstTopMap = {};
+        Array.from(listEl.children).forEach(el => {
+          const pid = el.getAttribute('data-player-id');
+          if (pid) firstTopMap[pid] = el.getBoundingClientRect().top;
+        });
+
+        let anyRankMoved = false;
+        let someoneClimbed = false;
+
+        // Sắp xếp lại thứ tự DOM theo thứ hạng mới
+        newOrder.forEach(p => {
+          const row = listEl.querySelector(`[data-player-id="${CSS.escape(p.id)}"]`);
+          if (!row) return;
+          if (p.prevRank !== p.newRank) anyRankMoved = true;
+          if (p.prevRank > p.newRank) someoneClimbed = true;
+          listEl.appendChild(row);
+        });
+
+        // Tính khoảng lệch vị trí (Invert)
+        const rowsWithDelta = newOrder.map(p => {
+          const row = listEl.querySelector(`[data-player-id="${CSS.escape(p.id)}"]`);
+          if (!row) return null;
+          const lastTop = row.getBoundingClientRect().top;
+          const deltaY = (firstTopMap[p.id] ?? lastTop) - lastTop;
+          if (deltaY !== 0) {
+            row.style.transition = 'none';
+            row.style.transform = `translateY(${deltaY}px)`;
+          }
+          return { p, row, deltaY };
+        }).filter(Boolean);
+
+        // Ép trình duyệt cập nhật layout trước khi chạy chuyển động (Play)
+        void listEl.offsetHeight;
+
+        const playRaf = requestAnimationFrame(() => {
+          rowsWithDelta.forEach(({ p, row, deltaY }) => {
+            // Chuyển động trượt mượt mà
+            row.style.transition = 'transform 0.88s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease, opacity 0.35s ease';
+            row.style.transform = 'translateY(0px)';
+
+            // Cập nhật huy chương / số thứ hạng mới
+            const rankEl = row.querySelector('.lb-rank-badge');
+            if (rankEl) rankEl.textContent = medals[p.newRank - 1] || `#${p.newRank}`;
+
+            // Gắn huy hiệu tăng/giảm hạng & tô sáng đội bứt phá
+            const deltaBadge = row.querySelector('.lb-rank-delta');
+            const rankGain = p.prevRank - p.newRank;
+
+            row.classList.remove('lb-row-leader', 'lb-row-up', 'lb-row-down', 'bg-slate-50', 'border-slate-200');
+            if (rankGain > 0) {
+              row.classList.add('lb-row-up');
+              if (deltaBadge) {
+                deltaBadge.textContent = `▲ +${rankGain}`;
+                deltaBadge.className = 'lb-rank-delta inline-block text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow badge-slide-in';
+              }
+            } else if (rankGain < 0) {
+              row.classList.add('bg-slate-50', 'border-slate-200', 'lb-row-down');
+              if (deltaBadge) {
+                deltaBadge.textContent = `▼ ${Math.abs(rankGain)}`;
+                deltaBadge.className = 'lb-rank-delta inline-block text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 badge-slide-in';
+              }
+            } else if (p.newRank === 1 && p.newScore > 0) {
+              row.classList.add('lb-row-leader');
+            } else {
+              row.classList.add('bg-slate-50', 'border-slate-200');
+            }
+          });
+
+          if (someoneClimbed) {
+            SoundFX.rankUp();
+          }
+
+          // Vinh danh khi có đội mới bứt phá lên Hạng 1
+          const top1 = newOrder[0];
+          if (top1 && top1.newScore > 0 && (top1.prevRank > 1 || (runtime.hostQIndex === 0 && top1.earned > 0))) {
+            banner.textContent = top1.prevRank > 1
+              ? `👑 ${top1.mascot} ${top1.name} vừa bứt phá lên Hạng 1!`
+              : `🏆 ${top1.mascot} ${top1.name} tạm dẫn đầu bảng xếp hạng!`;
+            banner.classList.remove('hidden');
+            const tLead = setTimeout(() => {
+              SoundFX.newLeader();
+              Confetti.burst(42);
+            }, 350);
+            runtime.leaderboardTimers.push(tLead);
+          }
+
+          // Sau khi trượt xong, ổn định màu vàng cho Hạng 1 và tắt hiệu ứng làm mờ
+          const tSettle = setTimeout(() => {
+            rowsWithDelta.forEach(({ p, row }) => {
+              row.classList.remove('lb-row-up', 'lb-row-down');
+              if (p.newRank === 1 && p.newScore > 0) {
+                row.classList.remove('bg-slate-50', 'border-slate-200');
+                row.classList.add('lb-row-leader');
+              } else {
+                row.classList.remove('lb-row-leader');
+                row.classList.add('bg-slate-50', 'border-slate-200');
+              }
+            });
+          }, 1050);
+          runtime.leaderboardTimers.push(tSettle);
+        });
+        runtime.leaderboardRafIds.push(playRaf);
+      }, 1280);
+      runtime.leaderboardTimers.push(tFlip);
 
       try {
         await updateDoc(getRoomDocRef(runtime.pin), { status: 'leaderboard' });
@@ -2029,11 +2652,17 @@
     }
 
     async function hostFinishMatch() {
+      cancelLeaderboardAnimations();
       runtime.hostStatus = 'finished';
       showView('view-host-podium');
+      BgMusic.stop();
       SoundFX.podium();
       Confetti.burst(140);
-      setTimeout(() => Confetti.burst(95), 450);
+      const tBurst = setTimeout(() => Confetti.burst(95), 450);
+      const tPodiumMusic = setTimeout(() => {
+        if (runtime.hostStatus === 'finished') BgMusic.play('podium');
+      }, 1900);
+      runtime.leaderboardTimers.push(tBurst, tPodiumMusic);
 
       const totalQ = runtime.hostQuestions.length;
       const sorted = Object.values(runtime.hostPlayersMap).sort((a, b) => (b.score || 0) - (a.score || 0));
@@ -2053,7 +2682,7 @@
           <div class="flex flex-col items-center w-1/3 max-w-[190px]">
             <div class="text-4xl sm:text-5xl mb-1 ${item.rank === 1 ? 'animate-bounce-gentle' : ''}">${escapeHTML(item.p.mascot || '🦁')}</div>
             <div class="font-display font-extrabold text-sm sm:text-lg text-purple-950 truncate w-full px-1">${escapeHTML(item.p.name)}</div>
-            <div class="text-xs sm:text-sm font-extrabold text-purple-700 mb-2">${(item.p.score || 0).toLocaleString('vi-VN')} đ</div>
+            <div class="text-xs sm:text-sm font-extrabold text-purple-700 mb-2"><span class="podium-score-roll" data-target="${item.p.score || 0}">0</span> đ</div>
             <div class="w-full ${item.h} bg-gradient-to-b ${item.bg} ${item.txt} rounded-t-2xl shadow-xl flex flex-col items-center justify-start pt-3 border-t-4 border-white">
               <span class="text-3xl sm:text-4xl">${item.medal}</span>
               <span class="font-display font-extrabold text-xl sm:text-2xl mt-1">Hạng ${item.rank}</span>
@@ -2061,6 +2690,12 @@
           </div>
         `).join('');
       }
+
+      // Chạy điểm trên Bục Vinh Quang Top 3
+      stage.querySelectorAll('.podium-score-roll').forEach((el, idx) => {
+        const target = parseInt(el.getAttribute('data-target'), 10) || 0;
+        animateNumberRoll(el, 0, target, 1250, idx === 0);
+      });
 
       document.getElementById('host-podium-full-list').innerHTML = `
         <h4 class="font-display font-extrabold text-lg text-purple-950 mb-3">📋 Bảng tổng kết toàn bộ các đội:</h4>
@@ -2406,6 +3041,7 @@
       runtime.offIndex = 0;
       runtime.offScore = 0;
       showView('view-offline');
+      BgMusic.play('question');
       renderOfflineQuestion();
     }
 
@@ -2728,9 +3364,14 @@
       document.getElementById('sound-label').textContent = on ? 'Bật tiếng' : 'Tắt tiếng';
     }
 
+    function toggleMusic() {
+      const on = BgMusic.toggle();
+      showToast(on ? '🎵 Đã bật nhạc nền vui nhộn!' : '🔇 Đã tắt nhạc nền (vẫn giữ hiệu ứng âm thanh).', 'info');
+    }
+
     // Gắn toàn bộ hàm vào window để HTML inline onclick hoạt động trong ES Module
     Object.assign(window, {
-      confirmGoHome, showView, toggleSound,
+      confirmGoHome, showView, toggleSound, toggleMusic,
       openHostSetup, onHostQuizChange, updateHostQuestionPreviewCount, createLiveRoom,
       copyJoinLink, hostStartQuestion, hostRevealQuestion, hostShowLeaderboard, hostNextStep, closeHostRoom,
       openPlayerJoin, selectPlayerMascot, joinLiveRoom, submitPlayerAnswer, leavePlayerRoom,
