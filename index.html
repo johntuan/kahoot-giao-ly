@@ -385,10 +385,16 @@
 
           <!-- Xáo trộn & Tổng kết số câu -->
           <div class="flex flex-wrap items-center justify-between gap-3 bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
-            <label class="inline-flex items-center gap-2.5 cursor-pointer">
-              <input id="host-shuffle-checkbox" type="checkbox" class="w-5 h-5 accent-purple-700 rounded cursor-pointer" />
-              <span class="font-extrabold text-base text-purple-950">🔀 Xáo trộn ngẫu nhiên thứ tự câu hỏi</span>
-            </label>
+            <div class="flex flex-col gap-2">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                <input id="host-shuffle-checkbox" type="checkbox" class="w-5 h-5 accent-purple-700 rounded cursor-pointer" />
+                <span class="font-extrabold text-base text-purple-950">🔀 Xáo trộn ngẫu nhiên thứ tự câu hỏi</span>
+              </label>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                <input id="host-shuffle-options-checkbox" type="checkbox" class="w-5 h-5 accent-purple-700 rounded cursor-pointer" />
+                <span class="font-extrabold text-sm sm:text-base text-purple-950">🎨 Xáo trộn ngẫu nhiên vị trí đáp án A / B / C / D mỗi lượt</span>
+              </label>
+            </div>
             <span id="host-preview-count-badge" class="bg-emerald-600 text-white font-extrabold text-sm px-3.5 py-1.5 rounded-xl shadow">
               Tổng cộng: 60 câu hỏi
             </span>
@@ -936,75 +942,75 @@
      *************************************************************************/
     const RAW_60_QUESTIONS = [
       // Phần 1: Bài 21 – Cử hành Phụng vụ của Hội Thánh (Câu 1 – 10)
-      { id: 'c1', topic: 'p1', emoji: '⛪', text: 'Ai là Đấng hành động trong cử hành phụng vụ?', options: ['Chỉ có linh mục chủ tế', 'Chính Đức Kitô toàn thể (cùng Hội Thánh trên trời và trần gian)', 'Chỉ có ca đoàn và giúp lễ', 'Chỉ có các thiên thần trên trời'], correctIndex: 1 },
-      { id: 'c2', topic: 'p1', emoji: '🙏', text: 'Hội Thánh trần gian cử hành phụng vụ với tư cách gì?', options: ['Dân tư tế, mỗi người hoạt động theo phận vụ riêng', 'Những khán giả đến tham dự', 'Một tổ chức từ thiện xã hội', 'Những người chỉ đến nghe giảng'], correctIndex: 0 },
-      { id: 'c3', topic: 'p1', emoji: '🕊️', text: 'Hội Thánh trần gian cử hành phụng vụ trong sự hợp nhất của Đấng nào?', options: ['Các thánh Tông đồ', 'Chúa Thánh Thần', 'Các ngôn sứ', 'Các thiên thần'], correctIndex: 1 },
+      { id: 'c1', topic: 'p1', emoji: '⛪', text: 'Ai là Đấng hành động trong cử hành phụng vụ?', options: ['Chính Đức Kitô toàn thể (cùng Hội Thánh trên trời và trần gian)', 'Chỉ có linh mục chủ tế', 'Chỉ có ca đoàn và giúp lễ', 'Chỉ có các thiên thần trên trời'], correctIndex: 0 },
+      { id: 'c2', topic: 'p1', emoji: '🙏', text: 'Hội Thánh trần gian cử hành phụng vụ với tư cách gì?', options: ['Những người chỉ đến nghe giảng', 'Những khán giả đến tham dự', 'Một tổ chức từ thiện xã hội', 'Dân tư tế, mỗi người hoạt động theo phận vụ riêng'], correctIndex: 3 },
+      { id: 'c3', topic: 'p1', emoji: '🕊️', text: 'Hội Thánh trần gian cử hành phụng vụ trong sự hợp nhất của Đấng nào?', options: ['Các thánh Tông đồ', 'Các ngôn sứ', 'Chúa Thánh Thần', 'Các thiên thần'], correctIndex: 2 },
       { id: 'c4', topic: 'p1', emoji: '✨', text: 'Cử hành phụng vụ gồm mấy yếu tố chính?', options: ['1 yếu tố', '2 yếu tố chính', '3 yếu tố chính', '4 yếu tố chính'], correctIndex: 1 },
-      { id: 'c5', topic: 'p1', emoji: '🕯️', text: 'Hai yếu tố chính của cử hành phụng vụ là gì?', options: ['Âm nhạc và ánh sáng', 'Dấu chỉ - biểu tượng và lời nói - hành động', 'Đọc sách và rước kiệu', 'Chuông nhà thờ và hương trầm'], correctIndex: 1 },
-      { id: 'c6', topic: 'p1', emoji: '✝️', text: 'Trong phụng vụ, các dấu chỉ và biểu tượng dùng để làm gì?', options: ['Trang trí nhà thờ cho đẹp', 'Diễn tả và thực hiện hành động cứu độ của Chúa Kitô', 'Tạo không khí trang nghiêm', 'Phân biệt các ngày lễ'], correctIndex: 1 },
+      { id: 'c5', topic: 'p1', emoji: '🕯️', text: 'Hai yếu tố chính của cử hành phụng vụ là gì?', options: ['Dấu chỉ - biểu tượng và lời nói - hành động', 'Âm nhạc và ánh sáng', 'Đọc sách và rước kiệu', 'Chuông nhà thờ và hương trầm'], correctIndex: 0 },
+      { id: 'c6', topic: 'p1', emoji: '✝️', text: 'Trong phụng vụ, các dấu chỉ và biểu tượng dùng để làm gì?', options: ['Trang trí nhà thờ cho đẹp', 'Phân biệt các ngày lễ', 'Tạo không khí trang nghiêm', 'Diễn tả và thực hiện hành động cứu độ của Chúa Kitô'], correctIndex: 3 },
       { id: 'c7', topic: 'p1', emoji: '📖', text: 'Trong phụng vụ, lời nói và hành động giúp con người điều gì?', options: ['Học thuộc lòng kinh bổn', 'Gặp gỡ và đối thoại với Thiên Chúa', 'Giao lưu với bạn bè', 'Rèn luyện kỹ năng thuyết trình'], correctIndex: 1 },
-      { id: 'c8', topic: 'p1', emoji: '🌅', text: 'Vì sao ngày Chúa nhật rất quan trọng trong cử hành phụng vụ?', options: ['Vì là ngày nghỉ cuối tuần', 'Vì là “Ngày của Chúa”, ngày Chúa đã Phục sinh', 'Vì có nhiều thánh lễ nhất', 'Vì là ngày đầu tiên trong tháng'], correctIndex: 1 },
+      { id: 'c8', topic: 'p1', emoji: '🌅', text: 'Vì sao ngày Chúa nhật rất quan trọng trong cử hành phụng vụ?', options: ['Vì là ngày nghỉ cuối tuần', 'Vì là ngày đầu tiên trong tháng', 'Vì có nhiều thánh lễ nhất', 'Vì là “Ngày của Chúa”, ngày Chúa đã Phục sinh'], correctIndex: 3 },
       { id: 'c9', topic: 'p1', emoji: '🗓️', text: 'Ngày Chúa nhật giữ vai trò gì trong cả năm Phụng vụ?', options: ['Là ngày phụ trợ', 'Là nền tảng và trung tâm của cả năm Phụng vụ', 'Là ngày kết thúc mùa lễ', 'Là ngày dành riêng cho thiếu nhi'], correctIndex: 1 },
-      { id: 'c10', topic: 'p1', emoji: '⏰', text: 'Các Giờ kinh Phụng vụ là lời cầu nguyện của Đức Kitô cùng với Hội Thánh nhằm mục đích gì?', options: ['Thánh hóa thời gian trong ngày', 'Nhớ lịch sử Hội Thánh', 'Học hát thánh ca', 'Chuẩn bị lãnh Bí tích Rửa tội'], correctIndex: 0 },
+      { id: 'c10', topic: 'p1', emoji: '⏰', text: 'Các Giờ kinh Phụng vụ là lời cầu nguyện của Đức Kitô cùng với Hội Thánh nhằm mục đích gì?', options: ['Học hát thánh ca', 'Nhớ lịch sử Hội Thánh', 'Thánh hóa thời gian trong ngày', 'Chuẩn bị lãnh Bí tích Rửa tội'], correctIndex: 2 },
 
       // Phần 2: Bài 22 – Bí tích Rửa Tội (Câu 11 – 22)
-      { id: 'c11', topic: 'p2', emoji: '📜', text: 'Câu Lời Chúa dẫn nhập bài Bí tích Rửa tội được trích từ sách nào?', options: ['Tin Mừng theo thánh Mát-thêu (Mt 5,3)', 'Tin Mừng theo thánh Gio-an (Ga 3,5)', 'Sách Công vụ Tông đồ (Cv 2,46)', 'Thư thánh Gia-cô-bê (Gc 5,14)'], correctIndex: 1 },
-      { id: 'c12', topic: 'p2', emoji: '💧', text: 'Bí tích Rửa tội làm cho chúng ta được sinh lại trong đời sống mới bởi đâu?', options: ['Lửa và gió', 'Nước và Thánh Thần', 'Bánh và rượu', 'Dầu thánh và tro'], correctIndex: 1 },
-      { id: 'c13', topic: 'p2', emoji: '🌟', text: 'Bí tích Rửa tội cần thiết cho điều gì đối với người đã nghe Tin Mừng và có khả năng xin lãnh nhận?', options: ['Cho việc đi học giáo lý', 'Cho ơn cứu độ', 'Cho việc tham gia ca đoàn', 'Cho việc làm người đỡ đầu'], correctIndex: 1 },
+      { id: 'c11', topic: 'p2', emoji: '📜', text: 'Câu Lời Chúa dẫn nhập bài Bí tích Rửa tội được trích từ sách nào?', options: ['Tin Mừng theo thánh Gio-an (Ga 3,5)', 'Tin Mừng theo thánh Mát-thêu (Mt 5,3)', 'Sách Công vụ Tông đồ (Cv 2,46)', 'Thư thánh Gia-cô-bê (Gc 5,14)'], correctIndex: 0 },
+      { id: 'c12', topic: 'p2', emoji: '💧', text: 'Bí tích Rửa tội làm cho chúng ta được sinh lại trong đời sống mới bởi đâu?', options: ['Lửa và gió', 'Bánh và rượu', 'Nước và Thánh Thần', 'Dầu thánh và tro'], correctIndex: 2 },
+      { id: 'c13', topic: 'p2', emoji: '🌟', text: 'Bí tích Rửa tội cần thiết cho điều gì đối với người đã nghe Tin Mừng và có khả năng xin lãnh nhận?', options: ['Cho việc đi học giáo lý', 'Cho việc làm người đỡ đầu', 'Cho việc tham gia ca đoàn', 'Cho ơn cứu độ'], correctIndex: 3 },
       { id: 'c14', topic: 'p2', emoji: '🔢', text: 'Có mấy trường hợp người không lãnh nhận Bí tích Rửa tội vẫn có thể được cứu độ?', options: ['1 trường hợp', '2 trường hợp', '3 trường hợp', '4 trường hợp'], correctIndex: 2 },
-      { id: 'c15', topic: 'p2', emoji: '🧭', text: 'Trường hợp nào sau đây KHÔNG thuộc 3 trường hợp được cứu độ khi chưa lãnh Bí tích Rửa tội?', options: ['Chịu chết vì đức tin', 'Có lòng ước ao nhưng chưa có điều kiện lãnh nhận', 'Chưa biết Chúa Kitô nhưng theo tiếng lương tâm sống ngay lành', 'Đã nghe Tin Mừng, có đủ điều kiện nhưng từ chối lãnh nhận'], correctIndex: 3 },
-      { id: 'c16', topic: 'p2', emoji: '⛪', text: 'Thông thường, những ai được quyền cử hành Bí tích Rửa tội?', options: ['Chỉ có Đức Giáo Hoàng và Giám mục', 'Giám mục, Linh mục và Phó tế', 'Chỉ có Linh mục chánh xứ', 'Giáo lý viên và trùm cả'], correctIndex: 1 },
+      { id: 'c15', topic: 'p2', emoji: '🧭', text: 'Trường hợp nào sau đây KHÔNG thuộc 3 trường hợp được cứu độ khi chưa lãnh Bí tích Rửa tội?', options: ['Chịu chết vì đức tin', 'Đã nghe Tin Mừng, có đủ điều kiện nhưng từ chối lãnh nhận', 'Chưa biết Chúa Kitô nhưng theo tiếng lương tâm sống ngay lành', 'Có lòng ước ao nhưng chưa có điều kiện lãnh nhận'], correctIndex: 1 },
+      { id: 'c16', topic: 'p2', emoji: '⛪', text: 'Thông thường, những ai được quyền cử hành Bí tích Rửa tội?', options: ['Giám mục, Linh mục và Phó tế', 'Chỉ có Đức Giáo Hoàng và Giám mục', 'Chỉ có Linh mục chánh xứ', 'Giáo lý viên và trùm cả'], correctIndex: 0 },
       { id: 'c17', topic: 'p2', emoji: '🆘', text: 'Trong trường hợp khẩn cấp, ai có thể cử hành Bí tích Rửa tội?', options: ['Chỉ có Linh mục', 'Chỉ có người đỡ đầu', 'Bất cứ ai, miễn là làm theo ý muốn và cách thức của Hội Thánh', 'Không ai được phép cử hành'], correctIndex: 2 },
       { id: 'c18', topic: 'p2', emoji: '💦', text: 'Nghi thức chính yếu của Bí tích Rửa tội là gì?', options: ['Xức dầu trên trán và hai bàn tay', 'Dìm ứng viên vào nước hoặc đổ nước trên đầu và đọc công thức Rửa tội', 'Đặt tay trên đầu và trao nến sáng', 'Trao áo trắng và sách Tin Mừng'], correctIndex: 1 },
-      { id: 'c19', topic: 'p2', emoji: '☘️', text: 'Khi đổ nước Rửa tội, thừa tác viên đọc công thức nhân danh ai?', options: ['Nhân danh Hội Thánh và các Thánh', 'Nhân danh Chúa Cha, Chúa Con và Chúa Thánh Thần', 'Nhân danh Đức Mẹ Maria và Thánh Giuse', 'Nhân danh Chúa Giê-su Ki-tô'], correctIndex: 1 },
-      { id: 'c20', topic: 'p2', emoji: '👶', text: 'Vì sao Hội Thánh rửa tội cho các trẻ em?', options: ['Vì các em đã sinh ra trong tội tổ tông, cần được giải thoát để làm con Thiên Chúa', 'Vì cha mẹ các em yêu cầu', 'Vì các em đã thuộc hết kinh bổn', 'Vì để các em được rước lễ ngay'], correctIndex: 0 },
-      { id: 'c21', topic: 'p2', emoji: '📚', text: 'Người đến tuổi khôn muốn lãnh nhận Bí tích Rửa tội phải làm gì?', options: ['Chỉ cần đăng ký tên ở văn phòng giáo xứ', 'Có lòng tin và ước ao, học giáo lý và tham dự nghi thức chuẩn bị', 'Chỉ cần có người đỡ đầu là đủ', 'Chỉ cần ăn chay một tuần'], correctIndex: 1 },
+      { id: 'c19', topic: 'p2', emoji: '☘️', text: 'Khi đổ nước Rửa tội, thừa tác viên đọc công thức nhân danh ai?', options: ['Nhân danh Hội Thánh và các Thánh', 'Nhân danh Chúa Giê-su Ki-tô', 'Nhân danh Đức Mẹ Maria và Thánh Giuse', 'Nhân danh Chúa Cha, Chúa Con và Chúa Thánh Thần'], correctIndex: 3 },
+      { id: 'c20', topic: 'p2', emoji: '👶', text: 'Vì sao Hội Thánh rửa tội cho các trẻ em?', options: ['Vì cha mẹ các em yêu cầu', 'Vì các em đã sinh ra trong tội tổ tông, cần được giải thoát để làm con Thiên Chúa', 'Vì các em đã thuộc hết kinh bổn', 'Vì để các em được rước lễ ngay'], correctIndex: 1 },
+      { id: 'c21', topic: 'p2', emoji: '📚', text: 'Người đến tuổi khôn muốn lãnh nhận Bí tích Rửa tội phải làm gì?', options: ['Chỉ cần đăng ký tên ở văn phòng giáo xứ', 'Chỉ cần ăn chay một tuần', 'Chỉ cần có người đỡ đầu là đủ', 'Có lòng tin và ước ao, học giáo lý và tham dự nghi thức chuẩn bị'], correctIndex: 3 },
       { id: 'c22', topic: 'p2', emoji: '🤝', text: 'Người đỡ đầu khi lãnh nhận Bí tích Rửa tội có vai trò gì?', options: ['Nêu gương sáng và dẫn dắt kẻ lãnh Bí tích sống xứng danh người Công giáo', 'Đóng học phí giáo lý cho người lãnh Bí tích', 'Thay mặt người lãnh Bí tích đi xưng tội', 'Chỉ đứng chụp hình kỷ niệm trong lễ Rửa tội'], correctIndex: 0 },
 
       // Phần 3: Bài 23 – Bí tích Thánh Thể (Câu 23 – 30)
-      { id: 'c23', topic: 'p3', emoji: '🍞', text: 'Trong câu Lời Chúa Ga 6,51, Chúa Giê-su tự xưng mình là gì?', options: ['Ánh sáng trần gian', 'Bánh hằng sống từ trời xuống', 'Cây nho thật', 'Cửa chuồng chiên'], correctIndex: 1 },
-      { id: 'c24', topic: 'p3', emoji: '🍷', text: 'Chúa Giê-su lập Bí tích Thánh Thể nhằm mục đích gì?', options: ['Để tiếp tục lễ hy sinh trên thánh giá và ban Mình Máu Người làm của ăn nuôi sống ta', 'Để tha các tội trọng sau khi Rửa tội', 'Để nâng đỡ người già yếu bệnh tật', 'Để thánh hóa thời gian trong ngày'], correctIndex: 0 },
-      { id: 'c25', topic: 'p3', emoji: '🍽️', text: 'Chúa Giê-su đã lập Bí tích Thánh Thể vào lúc nào?', options: ['Khi chịu phép rửa tại sông Gio-đan', 'Trong bữa Tiệc Ly, trước khi Người đi chịu chết', 'Trên núi Biến Hình', 'Sau khi Chúa Phục sinh'], correctIndex: 1 },
-      { id: 'c26', topic: 'p3', emoji: '⛰️', text: 'Bí tích Thánh Thể giữ vị trí nào trong toàn bộ đời sống Kitô giáo?', options: ['Là bước khởi đầu của đời sống Kitô giáo', 'Là nguồn mạch và tột đỉnh của toàn bộ đời sống Kitô giáo', 'Là bí tích dành riêng cho người bệnh', 'Là một nghi thức sám hối'], correctIndex: 1 },
-      { id: 'c27', topic: 'p3', emoji: '🐑', text: 'Bí tích Thánh Thể chứa đựng tất cả kho tàng thiêng liêng của Hội Thánh là ai?', options: ['Chính Chúa Ki-tô, Chiên Vượt qua của chúng ta', 'Các thánh Tông đồ', 'Các thiên thần trên trời', 'Các tổ phụ Cựu Ước'], correctIndex: 0 },
-      { id: 'c28', topic: 'p3', emoji: '✝️', text: 'Khi cử hành Bí tích Thánh Thể, Hội Thánh tưởng niệm hy tế của Chúa Giê-su thế nào?', options: ['Chỉ kể lại như một câu chuyện lịch sử', 'Không chỉ nhớ lại mà còn làm cho hiện diện và hiện tại hóa Hy tế Thập giá', 'Chỉ cầu nguyện âm thầm trong lòng', 'Chỉ đọc lại bài Thương Khó'], correctIndex: 1 },
+      { id: 'c23', topic: 'p3', emoji: '🍞', text: 'Trong câu Lời Chúa Ga 6,51, Chúa Giê-su tự xưng mình là gì?', options: ['Ánh sáng trần gian', 'Cây nho thật', 'Bánh hằng sống từ trời xuống', 'Cửa chuồng chiên'], correctIndex: 2 },
+      { id: 'c24', topic: 'p3', emoji: '🍷', text: 'Chúa Giê-su lập Bí tích Thánh Thể nhằm mục đích gì?', options: ['Để thánh hóa thời gian trong ngày', 'Để tha các tội trọng sau khi Rửa tội', 'Để nâng đỡ người già yếu bệnh tật', 'Để tiếp tục lễ hy sinh trên thánh giá và ban Mình Máu Người làm của ăn nuôi sống ta'], correctIndex: 3 },
+      { id: 'c25', topic: 'p3', emoji: '🍽️', text: 'Chúa Giê-su đã lập Bí tích Thánh Thể vào lúc nào?', options: ['Trong bữa Tiệc Ly, trước khi Người đi chịu chết', 'Khi chịu phép rửa tại sông Gio-đan', 'Trên núi Biến Hình', 'Sau khi Chúa Phục sinh'], correctIndex: 0 },
+      { id: 'c26', topic: 'p3', emoji: '⛰️', text: 'Bí tích Thánh Thể giữ vị trí nào trong toàn bộ đời sống Kitô giáo?', options: ['Là bước khởi đầu của đời sống Kitô giáo', 'Là một nghi thức sám hối', 'Là bí tích dành riêng cho người bệnh', 'Là nguồn mạch và tột đỉnh của toàn bộ đời sống Kitô giáo'], correctIndex: 3 },
+      { id: 'c27', topic: 'p3', emoji: '🐑', text: 'Bí tích Thánh Thể chứa đựng tất cả kho tàng thiêng liêng của Hội Thánh là ai?', options: ['Các thánh Tông đồ', 'Chính Chúa Ki-tô, Chiên Vượt qua của chúng ta', 'Các thiên thần trên trời', 'Các tổ phụ Cựu Ước'], correctIndex: 1 },
+      { id: 'c28', topic: 'p3', emoji: '✝️', text: 'Khi cử hành Bí tích Thánh Thể, Hội Thánh tưởng niệm hy tế của Chúa Giê-su thế nào?', options: ['Không chỉ nhớ lại mà còn làm cho hiện diện và hiện tại hóa Hy tế Thập giá', 'Chỉ kể lại như một câu chuyện lịch sử', 'Chỉ cầu nguyện âm thầm trong lòng', 'Chỉ đọc lại bài Thương Khó'], correctIndex: 0 },
       { id: 'c29', topic: 'p3', emoji: '1️⃣', text: 'Hy tế Thập giá được Chúa Giê-su dâng lên Chúa Cha mấy lần?', options: ['Một lần mỗi năm', 'Một lần thay cho tất cả', 'Mỗi ngày Chúa nhật', 'Ba lần trong cuộc đời'], correctIndex: 1 },
-      { id: 'c30', topic: 'p3', emoji: '👑', text: 'Ai ăn “Bánh hằng sống từ trời xuống” mà Chúa Giê-su ban tặng sẽ được gì?', options: ['Được giàu sang phú quý', 'Được sống muôn đời', 'Không bao giờ gặp khó khăn', 'Được làm ngôn sứ'], correctIndex: 1 },
+      { id: 'c30', topic: 'p3', emoji: '👑', text: 'Ai ăn “Bánh hằng sống từ trời xuống” mà Chúa Giê-su ban tặng sẽ được gì?', options: ['Được giàu sang phú quý', 'Không bao giờ gặp khó khăn', 'Được sống muôn đời', 'Được làm ngôn sứ'], correctIndex: 2 },
 
       // Phần 4: Bài 25 – Bí tích Hòa Giải (Câu 31 – 40)
-      { id: 'c31', topic: 'p4', emoji: '🕊️', text: 'Bí tích Hòa Giải còn được gọi bằng hai tên nào khác?', options: ['Rửa tội và Thêm sức', 'Giải tội và Sám hối', 'Xức dầu và Cầu nguyện', 'Thánh Thể và Truyền chức'], correctIndex: 1 },
-      { id: 'c32', topic: 'p4', emoji: '💖', text: 'Bí tích Hòa Giải tha thứ những tội nào?', options: ['Chỉ tha tội tổ tông', 'Tha các tội riêng ta đã phạm từ khi lãnh nhận Bí tích Rửa tội về sau', 'Chỉ tha các tội nhẹ', 'Chỉ tha hình phạt tạm của tội'], correctIndex: 1 },
-      { id: 'c33', topic: 'p4', emoji: '✝️', text: 'Những ai trong Hội Thánh có quyền tha tội?', options: ['Giám mục, Linh mục và Phó tế', 'Các Giám mục và những Linh mục được quyền giải tội', 'Bất cứ tín hữu nào khi khẩn cấp', 'Các thầy giảng và giáo lý viên'], correctIndex: 1 },
+      { id: 'c31', topic: 'p4', emoji: '🕊️', text: 'Bí tích Hòa Giải còn được gọi bằng hai tên nào khác?', options: ['Rửa tội và Thêm sức', 'Thánh Thể và Truyền chức', 'Xức dầu và Cầu nguyện', 'Giải tội và Sám hối'], correctIndex: 3 },
+      { id: 'c32', topic: 'p4', emoji: '💖', text: 'Bí tích Hòa Giải tha thứ những tội nào?', options: ['Chỉ tha tội tổ tông', 'Chỉ tha các tội nhẹ', 'Tha các tội riêng ta đã phạm từ khi lãnh nhận Bí tích Rửa tội về sau', 'Chỉ tha hình phạt tạm của tội'], correctIndex: 2 },
+      { id: 'c33', topic: 'p4', emoji: '✝️', text: 'Những ai trong Hội Thánh có quyền tha tội?', options: ['Các Giám mục và những Linh mục được quyền giải tội', 'Giám mục, Linh mục và Phó tế', 'Bất cứ tín hữu nào khi khẩn cấp', 'Các thầy giảng và giáo lý viên'], correctIndex: 0 },
       { id: 'c34', topic: 'p4', emoji: '📅', text: 'Khi đến tuổi khôn, tín hữu buộc phải xưng các tội trọng ít nhất bao lâu một lần?', options: ['Mỗi tuần một lần', 'Mỗi tháng một lần', 'Ít nhất 1 năm 1 lần', '5 năm 1 lần'], correctIndex: 2 },
-      { id: 'c35', topic: 'p4', emoji: '⚠️', text: 'Trong mọi trường hợp, người có tội trọng phải xưng tội khi nào?', options: ['Trước khi rước lễ', 'Sau khi rước lễ', 'Vào cuối năm dương lịch', 'Khi đi hành hương'], correctIndex: 0 },
+      { id: 'c35', topic: 'p4', emoji: '⚠️', text: 'Trong mọi trường hợp, người có tội trọng phải xưng tội khi nào?', options: ['Khi đi hành hương', 'Sau khi rước lễ', 'Vào cuối năm dương lịch', 'Trước khi rước lễ'], correctIndex: 3 },
       { id: 'c36', topic: 'p4', emoji: '🌱', text: 'Vì sao Hội Thánh khuyên chúng ta nên xưng các tội nhẹ?', options: ['Vì bắt buộc phải xưng trước mỗi thánh lễ', 'Để có lương tâm ngay thẳng, chống lại hướng chiều về đàng xấu và tiến triển theo Thánh Thần', 'Để được nhận đại xá ngay lập tức', 'Vì tội nhẹ không thể tha bằng cách nào khác'], correctIndex: 1 },
-      { id: 'c37', topic: 'p4', emoji: '🤲', text: 'Ngoài việc xưng tội, Hội Thánh nhấn mạnh ba hình thức sám hối nào?', options: ['Đọc sách, hát thánh ca và đi kiệu', 'Ăn chay, cầu nguyện và làm việc bác ái', 'Xức dầu, đặt tay và rảy nước thánh', 'Thắp nến, dâng hoa và viếng nhà thờ'], correctIndex: 1 },
-      { id: 'c38', topic: 'p4', emoji: '🎁', text: 'Ân xá là gì?', options: ['Là việc tha thứ các tội trọng chưa xưng', 'Là việc tha thứ những hình phạt tạm ta đáng chịu về tội đã phạm, dù tội đã được tha', 'Là phép chuẩn không phải đi lễ Chúa nhật', 'Là lời chúc lành cuối thánh lễ'], correctIndex: 1 },
+      { id: 'c37', topic: 'p4', emoji: '🤲', text: 'Ngoài việc xưng tội, Hội Thánh nhấn mạnh ba hình thức sám hối nào?', options: ['Đọc sách, hát thánh ca và đi kiệu', 'Xức dầu, đặt tay và rảy nước thánh', 'Ăn chay, cầu nguyện và làm việc bác ái', 'Thắp nến, dâng hoa và viếng nhà thờ'], correctIndex: 2 },
+      { id: 'c38', topic: 'p4', emoji: '🎁', text: 'Ân xá là gì?', options: ['Là việc tha thứ những hình phạt tạm ta đáng chịu về tội đã phạm, dù tội đã được tha', 'Là việc tha thứ các tội trọng chưa xưng', 'Là phép chuẩn không phải đi lễ Chúa nhật', 'Là lời chúc lành cuối thánh lễ'], correctIndex: 0 },
       { id: 'c39', topic: 'p4', emoji: '2️⃣', text: 'Có mấy thứ ân xá?', options: ['1 thứ', '2 thứ (Đại xá và Tiểu xá)', '3 thứ', '4 thứ'], correctIndex: 1 },
-      { id: 'c40', topic: 'p4', emoji: '⚖️', text: 'Sự khác nhau giữa Đại xá và Tiểu xá là gì?', options: ['Đại xá dành cho người lớn, Tiểu xá dành cho thiếu nhi', 'Đại xá tha tất cả các hình phạt tạm, Tiểu xá tha một phần các hình phạt tạm', 'Đại xá tha tội trọng, Tiểu xá tha tội nhẹ', 'Đại xá nhận ở nhà thờ lớn, Tiểu xá nhận ở nhà nguyện'], correctIndex: 1 },
+      { id: 'c40', topic: 'p4', emoji: '⚖️', text: 'Sự khác nhau giữa Đại xá và Tiểu xá là gì?', options: ['Đại xá tha tất cả các hình phạt tạm, Tiểu xá tha một phần các hình phạt tạm', 'Đại xá dành cho người lớn, Tiểu xá dành cho thiếu nhi', 'Đại xá tha tội trọng, Tiểu xá tha tội nhẹ', 'Đại xá nhận ở nhà thờ lớn, Tiểu xá nhận ở nhà nguyện'], correctIndex: 0 },
 
       // Phần 5: Bài 25 – Bí tích Xức Dầu Bệnh Nhân (Câu 41 – 50)
-      { id: 'c41', topic: 'p5', emoji: '📖', text: 'Câu Lời Chúa dẫn nhập bài Bí tích Xức dầu bệnh nhân trích từ thư của thánh nào?', options: ['Thánh Phao-lô', 'Thánh Phê-rô', 'Thánh Gia-cô-bê (Gc 5,14)', 'Thánh Gio-an'], correctIndex: 2 },
-      { id: 'c42', topic: 'p5', emoji: '🏥', text: 'Chúa Giê-su lập Bí tích Xức dầu bệnh nhân để làm gì?', options: ['Để thay thế hoàn toàn thuốc men của bác sĩ', 'Để ban ơn nâng đỡ bệnh nhân và người già yếu về phần hồn và phần xác', 'Để chuẩn bị cho người sắp Rửa tội', 'Để tha tội tổ tông cho trẻ sơ sinh'], correctIndex: 1 },
-      { id: 'c43', topic: 'p5', emoji: '👴', text: 'Những ai có thể lãnh nhận Bí tích Xức dầu bệnh nhân?', options: ['Chỉ những người đang hấp hối', 'Mọi tín hữu khi lâm bệnh nặng, gặp nguy tử hoặc yếu liệt vì tuổi già', 'Bất cứ ai bị cảm nhẹ', 'Chỉ các linh mục và tu sĩ'], correctIndex: 1 },
+      { id: 'c41', topic: 'p5', emoji: '📖', text: 'Câu Lời Chúa dẫn nhập bài Bí tích Xức dầu bệnh nhân trích từ thư của thánh nào?', options: ['Thánh Phao-lô', 'Thánh Gia-cô-bê (Gc 5,14)', 'Thánh Phê-rô', 'Thánh Gio-an'], correctIndex: 1 },
+      { id: 'c42', topic: 'p5', emoji: '🏥', text: 'Chúa Giê-su lập Bí tích Xức dầu bệnh nhân để làm gì?', options: ['Để thay thế hoàn toàn thuốc men của bác sĩ', 'Để chuẩn bị cho người sắp Rửa tội', 'Để ban ơn nâng đỡ bệnh nhân và người già yếu về phần hồn và phần xác', 'Để tha tội tổ tông cho trẻ sơ sinh'], correctIndex: 2 },
+      { id: 'c43', topic: 'p5', emoji: '👴', text: 'Những ai có thể lãnh nhận Bí tích Xức dầu bệnh nhân?', options: ['Chỉ những người đang hấp hối', 'Chỉ các linh mục và tu sĩ', 'Bất cứ ai bị cảm nhẹ', 'Mọi tín hữu khi lâm bệnh nặng, gặp nguy tử hoặc yếu liệt vì tuổi già'], correctIndex: 3 },
       { id: 'c44', topic: 'p5', emoji: '✝️', text: 'Ai có quyền ban Bí tích Xức dầu bệnh nhân?', options: ['Chỉ có Giám mục và Linh mục', 'Giám mục, Linh mục và Phó tế', 'Bất cứ giáo dân nào khi khẩn cấp', 'Các y bác sĩ Công giáo'], correctIndex: 0 },
-      { id: 'c45', topic: 'p5', emoji: '🫒', text: 'Bí tích Xức dầu bệnh nhân được cử hành qua việc xức dầu thánh ở đâu?', options: ['Trên đỉnh đầu và hai bàn chân', 'Trên trán và hai bàn tay, kèm lời nguyện xin ân sủng', 'Trên ngực và hai vai', 'Chỉ xức trên trán'], correctIndex: 1 },
-      { id: 'c46', topic: 'p5', emoji: '🔄', text: 'Một người Kitô hữu được lãnh nhận Bí tích Xức dầu bệnh nhân mấy lần?', options: ['Chỉ một lần duy nhất trong suốt cuộc đời', 'Tối đa hai lần', 'Mỗi khi ngã bệnh nặng, kể cả khi đã lãnh rồi mà bệnh trở nên nguy kịch hơn', 'Mỗi tháng một lần'], correctIndex: 2 },
+      { id: 'c45', topic: 'p5', emoji: '🫒', text: 'Bí tích Xức dầu bệnh nhân được cử hành qua việc xức dầu thánh ở đâu?', options: ['Trên đỉnh đầu và hai bàn chân', 'Chỉ xức trên trán', 'Trên ngực và hai vai', 'Trên trán và hai bàn tay, kèm lời nguyện xin ân sủng'], correctIndex: 3 },
+      { id: 'c46', topic: 'p5', emoji: '🔄', text: 'Một người Kitô hữu được lãnh nhận Bí tích Xức dầu bệnh nhân mấy lần?', options: ['Mỗi khi ngã bệnh nặng, kể cả khi đã lãnh rồi mà bệnh trở nên nguy kịch hơn', 'Tối đa hai lần', 'Chỉ một lần duy nhất trong suốt cuộc đời', 'Mỗi tháng một lần'], correctIndex: 0 },
       { id: 'c47', topic: 'p5', emoji: '3️⃣', text: 'Có mấy điều kiện để lãnh nhận Bí tích Xức dầu bệnh nhân?', options: ['2 điều kiện', '3 điều kiện', '4 điều kiện', '5 điều kiện'], correctIndex: 1 },
-      { id: 'c48', topic: 'p5', emoji: '🧠', text: 'Điều kiện thứ nhất để lãnh nhận Bí tích Xức dầu là gì?', options: ['Đã đến tuổi khôn và ở trong tình trạng tỉnh trí', 'Phải có người đỡ đầu đi cùng', 'Phải ăn chay 3 ngày trước đó', 'Phải thuộc kinh Tin Kính'], correctIndex: 0 },
-      { id: 'c49', topic: 'p5', emoji: '😢', text: 'Nếu bệnh nhân muốn lãnh Bí tích Xức dầu nhưng không xưng các tội trọng được thì phải làm gì?', options: ['Không được phép lãnh nhận bí tích', 'Phải thật lòng thống hối ăn năn (và không cố chấp sống trong tội lỗi công khai)', 'Nhờ người nhà xưng tội thay', 'Đợi đến khi khỏi bệnh mới được xức dầu'], correctIndex: 1 },
+      { id: 'c48', topic: 'p5', emoji: '🧠', text: 'Điều kiện thứ nhất để lãnh nhận Bí tích Xức dầu là gì?', options: ['Phải thuộc kinh Tin Kính', 'Phải có người đỡ đầu đi cùng', 'Phải ăn chay 3 ngày trước đó', 'Đã đến tuổi khôn và ở trong tình trạng tỉnh trí'], correctIndex: 3 },
+      { id: 'c49', topic: 'p5', emoji: '😢', text: 'Nếu bệnh nhân muốn lãnh Bí tích Xức dầu nhưng không xưng các tội trọng được thì phải làm gì?', options: ['Không được phép lãnh nhận bí tích', 'Nhờ người nhà xưng tội thay', 'Phải thật lòng thống hối ăn năn (và không cố chấp sống trong tội lỗi công khai)', 'Đợi đến khi khỏi bệnh mới được xức dầu'], correctIndex: 2 },
       { id: 'c50', topic: 'p5', emoji: '❤️‍🩹', text: 'Người coi sóc bệnh nhân có những bổn phận nào?', options: ['Chỉ lo thuốc men ăn uống phần xác', 'Bác ái săn sóc phần xác, lấy đức tin an ủi phần hồn và giúp bệnh nhân dọn mình lãnh các Bí tích', 'Chỉ mời linh mục đến khi bệnh nhân bất tỉnh', 'Giấu bệnh nhân không cho biết tình trạng bệnh'], correctIndex: 1 },
 
       // Phần 6: 4 Cây Nến và Ý Nghĩa Mùa Vọng (Câu 51 – 60)
-      { id: 'c51', topic: 'p6', emoji: '🕯️', text: 'Cây nến Mùa Vọng thứ nhất có tên tiếng Anh và ý nghĩa gì?', options: ['Peace – Bình an', 'Hope – Hy vọng (trông đợi, tỉnh thức và tin tưởng lời hứa Thiên Chúa)', 'Joy – Niềm vui', 'Love – Tình yêu'], correctIndex: 1 },
-      { id: 'c52', topic: 'p6', emoji: '📣', text: 'Cây nến thứ nhất (Hope) còn gắn liền với hình ảnh nào trong Kinh Thánh?', options: ['Các ngôn sứ báo tin Đấng Cứu Thế', 'Ba Vua phương Đông', 'Các mục đồng ngoài đồng cỏ', 'Thánh Gioan Tẩy Giả chịu tử đạo'], correctIndex: 0 },
-      { id: 'c53', topic: 'p6', emoji: '🕊️', text: 'Cây nến Mùa Vọng thứ hai (Peace – Bình an) mời gọi chúng ta điều gì?', options: ['Sám hối, dọn đường trong tâm hồn và mở lòng đón nhận bình an của Chúa', 'Tổ chức tiệc mừng Giáng Sinh sớm', 'Đi hành hương đất thánh', 'Trao quà Giáng Sinh cho bạn bè'], correctIndex: 0 },
+      { id: 'c51', topic: 'p6', emoji: '🕯️', text: 'Cây nến Mùa Vọng thứ nhất có tên tiếng Anh và ý nghĩa gì?', options: ['Hope – Hy vọng (trông đợi, tỉnh thức và tin tưởng lời hứa Thiên Chúa)', 'Peace – Bình an', 'Joy – Niềm vui', 'Love – Tình yêu'], correctIndex: 0 },
+      { id: 'c52', topic: 'p6', emoji: '📣', text: 'Cây nến thứ nhất (Hope) còn gắn liền với hình ảnh nào trong Kinh Thánh?', options: ['Các mục đồng ngoài đồng cỏ', 'Ba Vua phương Đông', 'Các ngôn sứ báo tin Đấng Cứu Thế', 'Thánh Gioan Tẩy Giả chịu tử đạo'], correctIndex: 2 },
+      { id: 'c53', topic: 'p6', emoji: '🕊️', text: 'Cây nến Mùa Vọng thứ hai (Peace – Bình an) mời gọi chúng ta điều gì?', options: ['Tổ chức tiệc mừng Giáng Sinh sớm', 'Sám hối, dọn đường trong tâm hồn và mở lòng đón nhận bình an của Chúa', 'Đi hành hương đất thánh', 'Trao quà Giáng Sinh cho bạn bè'], correctIndex: 1 },
       { id: 'c54', topic: 'p6', emoji: '🕯️', text: 'Cây nến thứ ba (Joy – Niềm vui) được thắp vào Chúa Nhật nào của Mùa Vọng?', options: ['Chúa Nhật thứ nhất', 'Chúa Nhật thứ hai', 'Chúa Nhật thứ ba (Chúa Nhật Gaudete – Niềm vui)', 'Chúa Nhật thứ tư'], correctIndex: 2 },
-      { id: 'c55', topic: 'p6', emoji: '✨', text: 'Việc thắp cây nến thứ ba (Joy) báo hiệu điều gì?', options: ['Mùa Vọng vừa mới bắt đầu', 'Ngày Giáng Sinh đã đến gần và ánh sáng đang lan tỏa mạnh hơn', 'Mùa Giáng Sinh đã kết thúc', 'Bắt đầu Mùa Chay thánh'], correctIndex: 1 },
-      { id: 'c56', topic: 'p6', emoji: '❤️', text: 'Cây nến Mùa Vọng thứ tư (Love) biểu trưng cho điều gì?', options: ['Sự tỉnh thức của các ngôn sứ', 'Tình yêu Thiên Chúa trao ban cho nhân loại và khát khao hòa bình trước thềm Giáng Sinh', 'Lời kêu gọi ăn chay hãm mình', 'Niềm vui ngày Chúa Phục sinh'], correctIndex: 1 },
+      { id: 'c55', topic: 'p6', emoji: '✨', text: 'Việc thắp cây nến thứ ba (Joy) báo hiệu điều gì?', options: ['Ngày Giáng Sinh đã đến gần và ánh sáng đang lan tỏa mạnh hơn', 'Mùa Vọng vừa mới bắt đầu', 'Mùa Giáng Sinh đã kết thúc', 'Bắt đầu Mùa Chay thánh'], correctIndex: 0 },
+      { id: 'c56', topic: 'p6', emoji: '❤️', text: 'Cây nến Mùa Vọng thứ tư (Love) biểu trưng cho điều gì?', options: ['Sự tỉnh thức của các ngôn sứ', 'Niềm vui ngày Chúa Phục sinh', 'Lời kêu gọi ăn chay hãm mình', 'Tình yêu Thiên Chúa trao ban cho nhân loại và khát khao hòa bình trước thềm Giáng Sinh'], correctIndex: 3 },
       { id: 'c57', topic: 'p6', emoji: '2️⃣', text: 'Mùa Vọng có mấy đặc tính chính?', options: ['1 đặc tính', '2 đặc tính', '3 đặc tính', '4 đặc tính'], correctIndex: 1 },
-      { id: 'c58', topic: 'p6', emoji: '🎄', text: 'Hai đặc tính của Mùa Vọng hướng chúng ta đến hai biến cố nào của Chúa Kitô?', options: ['Chúa chịu phép rửa và Chúa biến hình', 'Kính nhớ Chúa đến lần thứ nhất (Giáng sinh) và trông đợi Chúa đến lần thứ hai (ngày tận thế)', 'Chúa chịu nạn và Chúa lên trời', 'Chúa lập Bí tích Thánh Thể và Chúa hiện xuống'], correctIndex: 1 },
-      { id: 'c59', topic: 'p6', emoji: '🟣', text: 'Màu phụng vụ chính thức của Mùa Vọng là màu gì?', options: ['Màu trắng', 'Màu đỏ', 'Màu tím', 'Màu xanh lá'], correctIndex: 2 },
+      { id: 'c58', topic: 'p6', emoji: '🎄', text: 'Hai đặc tính của Mùa Vọng hướng chúng ta đến hai biến cố nào của Chúa Kitô?', options: ['Chúa chịu phép rửa và Chúa biến hình', 'Chúa lập Bí tích Thánh Thể và Chúa hiện xuống', 'Chúa chịu nạn và Chúa lên trời', 'Kính nhớ Chúa đến lần thứ nhất (Giáng sinh) và trông đợi Chúa đến lần thứ hai (ngày tận thế)'], correctIndex: 3 },
+      { id: 'c59', topic: 'p6', emoji: '🟣', text: 'Màu phụng vụ chính thức của Mùa Vọng là màu gì?', options: ['Màu tím', 'Màu đỏ', 'Màu trắng', 'Màu xanh lá'], correctIndex: 0 },
       { id: 'c60', topic: 'p6', emoji: '🌸', text: 'Màu hồng có thể được dùng vào ngày nào trong Mùa Vọng?', options: ['Chúa Nhật I Mùa Vọng', 'Chúa Nhật II Mùa Vọng', 'Chúa Nhật III Mùa Vọng (Chúa nhật Hãy vui lên – Gaudete Sunday)', 'Đêm Vọng Giáng Sinh'], correctIndex: 2 }
     ];
 
@@ -1025,7 +1031,8 @@
       { bg: 'kahoot-green', barBg: 'bg-[#26890c]', symbol: '■', label: 'Đáp án D' }
     ];
 
-    const QUIZZES_STORAGE_KEY = 'kahoot_thieunhi_live_quizzes_v1';
+    const QUIZZES_STORAGE_KEY = 'kahoot_thieunhi_live_quizzes_v2';
+    const LEGACY_QUIZZES_STORAGE_KEY = 'kahoot_thieunhi_live_quizzes_v1';
     const CUSTOM_FB_STORAGE_KEY = 'kahoot_thieunhi_custom_fb_v1';
 
     const DEFAULT_FIREBASE_CONFIG = {
@@ -1761,6 +1768,17 @@
             return;
           }
         }
+        // Tự động giữ lại các bộ câu hỏi tự tạo từ phiên bản cũ (v1) và cập nhật bộ 60 câu đã chia đều A/B/C/D
+        const legacyRaw = localStorage.getItem(LEGACY_QUIZZES_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyParsed)) {
+            const customOnly = legacyParsed.filter(q => q && q.id !== 'quiz-giaoly-60');
+            quizzes = [...JSON.parse(JSON.stringify(DEFAULT_QUIZZES)), ...customOnly];
+            saveQuizzes();
+            return;
+          }
+        }
       } catch (e) {}
       quizzes = JSON.parse(JSON.stringify(DEFAULT_QUIZZES));
       saveQuizzes();
@@ -1957,6 +1975,21 @@
       if (limitVal !== 'all') {
         const n = parseInt(limitVal, 10);
         if (!isNaN(n) && n > 0) pool = pool.slice(0, n);
+      }
+
+      if (document.getElementById('host-shuffle-options-checkbox')?.checked) {
+        pool = pool.map(q => {
+          const pairs = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+          for (let i = pairs.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+          }
+          return {
+            ...q,
+            options: pairs.map(p => p.text),
+            correctIndex: pairs.findIndex(p => p.isCorrect)
+          };
+        });
       }
       return pool;
     }
