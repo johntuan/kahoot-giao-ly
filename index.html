@@ -965,6 +965,17 @@
     const QUIZZES_STORAGE_KEY = 'kahoot_thieunhi_live_quizzes_v1';
     const CUSTOM_FB_STORAGE_KEY = 'kahoot_thieunhi_custom_fb_v1';
 
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAUUxdsjMtEb7B3uomP6mtFDjci1L9CaNk",
+      authDomain: "kahoot-giao-ly.firebaseapp.com",
+      databaseURL: "https://kahoot-giao-ly-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "kahoot-giao-ly",
+      storageBucket: "kahoot-giao-ly.firebasestorage.app",
+      messagingSenderId: "880578649517",
+      appId: "1:880578649517:web:ca9bb760586221f2839524",
+      measurementId: "G-T3R3Z2R2ZR"
+    };
+
     /*************************************************************************
      * 2. ÂM THANH WEB AUDIO API & PHÁO GIẤY
      *************************************************************************/
@@ -1332,6 +1343,10 @@
             : window.__firebase_config;
           return { config: parsedEnv, isCustom: false };
         } catch (e) {}
+      }
+
+      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+        return { config: DEFAULT_FIREBASE_CONFIG, isCustom: true };
       }
       return null;
     }
